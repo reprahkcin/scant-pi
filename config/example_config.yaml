@@ -1,0 +1,61 @@
+# scant-pi example configuration
+# Adapted from scAnt (https://github.com/evo-biomech/scAnt) for Raspberry Pi
+
+project:
+  name: "my_specimen"
+  output_dir: "/media"   # USB drive mount point
+
+camera:
+  type: "PI_HQ"
+  exposure_time_us: 10000     # microseconds
+  analogue_gain: 1.0          # sensor gain (1.0 = minimum noise)
+  colour_gain_red: 1.5        # manual white balance red channel
+  colour_gain_blue: 1.5       # manual white balance blue channel
+  awb_enable: false            # disable AWB during scanning
+  ae_enable: false             # disable auto exposure during scanning
+  sharpness: 1.0
+  contrast: 1.0
+  brightness: 0.0
+
+steppers:
+  x_axis:
+    id: ""                     # Pololu Tic serial number (run: ticcmd --list)
+    step_mode: 8
+    current_ma: 174
+    max_accel: 100000
+    max_speed: 1000000
+  y_axis:
+    id: ""
+    step_mode: 8
+    current_ma: 174
+    max_accel: 100000
+    max_speed: 1000000
+  z_axis:
+    id: ""
+    step_mode: 8
+    current_ma: 343
+    max_accel: 10000
+    max_speed: 60000000
+
+scan:
+  x_min: 0
+  x_max: 200
+  x_step: 50
+  y_min: 0
+  y_max: 200
+  y_step: 40
+  z_min: -25000
+  z_max: -15000
+  z_step: 500
+
+network:
+  host: "0.0.0.0"
+  port: 8000
+
+exif:
+  make: "Raspberry Pi"
+  model: "HQ Camera"
+  lens: ""
+  lens_manufacturer: ""
+  focal_length: 0.0
+  focal_length_35mm: 0.0

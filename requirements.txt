@@ -1,0 +1,10 @@
+# scant-pi dependencies
+# Pi-specific packages (picamera2, libcamera) are installed via apt
+
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+jinja2>=3.1.0
+python-multipart>=0.0.6
+pyyaml>=6.0
+numpy>=1.24.0
+opencv-python-headless>=4.8.0

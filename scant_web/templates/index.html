@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>scant-pi</title>
+    <link rel="stylesheet" href="/static/css/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>scant-pi</h1>
+      <div class="status-bar">
+        <span><span class="status-dot off" id="cam-dot"></span> Camera</span>
+        <span><span class="status-dot off" id="stepper-x-dot"></span> X</span>
+        <span><span class="status-dot off" id="stepper-y-dot"></span> Y</span>
+        <span><span class="status-dot off" id="stepper-z-dot"></span> Z</span>
+      </div>
+    </header>
+
+    <main>
+      <!-- ─── Camera Panel ──────────────────────────────────── -->
+      <div class="panel">
+        <div class="panel-header">Camera</div>
+        <div class="panel-body">
+          <div class="preview-container">
+            <img id="preview-img" style="display: none" alt="Live preview" />
+            <span class="preview-placeholder" id="preview-placeholder"
+              >No preview — connect camera</span
+            >
+          </div>
+
+          <div class="btn-group">
+            <button class="btn-primary" onclick="connectCamera()">
+              Connect
+            </button>
+            <button class="btn-secondary" onclick="captureTest()">
+              Capture Test
+            </button>
+            <button class="btn-secondary" onclick="applyCameraSettings()">
+              Apply Settings
+            </button>
+          </div>
+
+          <div style="margin-top: 1rem">
+            <div class="control-row">
+              <label>Exposure (us)</label>
+              <input
+                type="range"
+                id="cam-exposure"
+                min="100"
+                max="500000"
+                value="10000"
+                step="100"
+              />
+              <span class="value-display" id="cam-exposure-val">10000</span>
+            </div>
+            <div class="control-row">
+              <label>Gain</label>
+              <input
+                type="range"
+                id="cam-gain"
+                min="1.0"
+                max="16.0"
+                value="1.0"
+                step="0.1"
+              />
+              <span class="value-display" id="cam-gain-val">1.0</span>
+            </div>
+            <div class="control-row">
+              <label>WB Red</label>
+              <input
+                type="range"
+                id="cam-red"
+                min="0.1"
+                max="4.0"
+                value="1.5"
+                step="0.01"
+              />
+              <span class="value-display" id="cam-red-val">1.50</span>
+            </div>
+            <div class="control-row">
+              <label>WB Blue</label>
+              <input
+                type="range"
+                id="cam-blue"
+                min="0.1"
+                max="4.0"
+                value="1.5"
+                step="0.01"
+              />
+              <span class="value-display" id="cam-blue-val">1.50</span>
+            </div>
+            <div class="control-row">
+              <label>Auto Exposure</label>
+              <input type="checkbox" id="cam-ae" />
+            </div>
+            <div class="control-row">
+              <label>Auto WB</label>
+              <input type="checkbox" id="cam-awb" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── Stepper Panel ─────────────────────────────────── -->
+      <div class="panel">
+        <div class="panel-header">Stepper Motors</div>
+        <div class="panel-body">
+          <div class="axis-row">
+            <span class="axis-label">X</span>
+            <input type="number" id="move-x" value="0" style="width: 80px" />
+            <button class="btn-sm btn-primary" onclick="moveAxis('x')">
+              Move
+            </button>
+            <button class="btn-sm btn-secondary" onclick="homeAxis('x')">
+              Home
+            </button>
+            <span class="axis-pos" id="pos-x">--</span>
+          </div>
+          <div class="axis-row">
+            <span class="axis-label">Y</span>
+            <input type="number" id="move-y" value="0" style="width: 80px" />
+            <button class="btn-sm btn-primary" onclick="moveAxis('y')">
+              Move
+            </button>
+            <button class="btn-sm btn-secondary" onclick="homeAxis('y')">
+              Home
+            </button>
+            <span class="axis-pos" id="pos-y">--</span>
+          </div>
+          <div class="axis-row">
+            <span class="axis-label">Z</span>
+            <input type="number" id="move-z" value="0" style="width: 80px" />
+            <button class="btn-sm btn-primary" onclick="moveAxis('z')">
+              Move
+            </button>
+            <button class="btn-sm btn-secondary" onclick="homeAxis('z')">
+              Home
+            </button>
+            <span class="axis-pos" id="pos-z">--</span>
+          </div>
+          <div class="btn-group">
+            <button class="btn-secondary" onclick="homeAll()">Home All</button>
+            <button class="btn-danger btn-sm" onclick="deenergize()">
+              De-energize All
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── Project & Scan Config Panel ───────────────────── -->
+      <div class="panel">
+        <div class="panel-header">Project &amp; Scan Setup</div>
+        <div class="panel-body">
+          <div class="field-row">
+            <label>Name</label>
+            <input type="text" id="project-name" value="my_specimen" />
+          </div>
+          <div class="field-row">
+            <label>Output</label>
+            <input
+              type="text"
+              id="output-dir"
+              value="/media"
+              placeholder="/media/pi/USB"
+            />
+            <button class="btn-sm btn-secondary" onclick="refreshStorage()">
+              Detect
+            </button>
+          </div>
+          <div class="btn-group" style="margin-bottom: 1rem">
+            <button class="btn-secondary" onclick="saveProject()">
+              Create Project
+            </button>
+            <button class="btn-secondary" onclick="checkEstimate()">
+              Estimate Storage
+            </button>
+          </div>
+
+          <div
+            style="
+              display: grid;
+              grid-template-columns: 1fr 1fr 1fr;
+              gap: 0.5rem;
+              font-size: 0.85rem;
+            "
+          >
+            <div>
+              <strong>X Axis</strong>
+              <div class="field-row">
+                <label>Min</label
+                ><input type="number" id="scan-x-min" value="0" />
+              </div>
+              <div class="field-row">
+                <label>Max</label
+                ><input type="number" id="scan-x-max" value="200" />
+              </div>
+              <div class="field-row">
+                <label>Step</label
+                ><input type="number" id="scan-x-step" value="50" />
+              </div>
+            </div>
+            <div>
+              <strong>Y Axis</strong>
+              <div class="field-row">
+                <label>Min</label
+                ><input type="number" id="scan-y-min" value="0" />
+              </div>
+              <div class="field-row">
+                <label>Max</label
+                ><input type="number" id="scan-y-max" value="200" />
+              </div>
+              <div class="field-row">
+                <label>Step</label
+                ><input type="number" id="scan-y-step" value="40" />
+              </div>
+            </div>
+            <div>
+              <strong>Z Axis</strong>
+              <div class="field-row">
+                <label>Min</label
+                ><input type="number" id="scan-z-min" value="-25000" />
+              </div>
+              <div class="field-row">
+                <label>Max</label
+                ><input type="number" id="scan-z-max" value="-15000" />
+              </div>
+              <div class="field-row">
+                <label>Step</label
+                ><input type="number" id="scan-z-step" value="500" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── Scan Control Panel ────────────────────────────── -->
+      <div class="panel">
+        <div class="panel-header">Scan Control</div>
+        <div class="panel-body">
+          <div class="btn-group" style="margin-bottom: 1rem">
+            <button class="btn-success" onclick="startScan()">
+              Start Scan
+            </button>
+            <button class="btn-secondary" onclick="pauseScan()">Pause</button>
+            <button class="btn-secondary" onclick="resumeScan()">Resume</button>
+            <button class="btn-danger" onclick="abortScan()">Abort</button>
+          </div>
+
+          <div class="progress-bar">
+            <div
+              class="progress-fill"
+              id="scan-progress-fill"
+              style="width: 0%"
+            >
+              0%
+            </div>
+          </div>
+
+          <dl class="scan-info">
+            <dt>State</dt>
+            <dd id="scan-state">idle</dd>
+            <dt>Captured</dt>
+            <dd id="scan-captured">0 / 0</dd>
+            <dt>Position</dt>
+            <dd id="scan-position">--</dd>
+            <dt>Elapsed</dt>
+            <dd id="scan-elapsed">--</dd>
+            <dt>ETA</dt>
+            <dd id="scan-eta">--</dd>
+          </dl>
+
+          <div style="margin-top: 1rem">
+            <div
+              class="panel-header"
+              style="margin: -1rem -1rem 0.5rem; border-radius: 0"
+            >
+              Log
+            </div>
+            <div class="log-area" id="log-area"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script src="/static/js/app.js"></script>
+  </body>
+</html>
